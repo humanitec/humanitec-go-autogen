@@ -1,9 +1,9 @@
 module github.com/humanitec/humanitec-go-autogen
 
-go 1.24.0
+go 1.26.0
 
 require (
-	github.com/oapi-codegen/runtime v1.8.0
+	github.com/oapi-codegen/runtime v1.9.1
 	github.com/stretchr/testify v1.12.1
 	gopkg.in/yaml.v2 v2.4.0
 )
