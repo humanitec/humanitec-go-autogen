@@ -1747,7 +1747,13 @@ type NodeBodyResponse struct {
 	Type                string                 `json:"type"`
 }
 
-// Operation An async operation on an Environment.
+// Operation An asynchronous operation on an Environment.
+//
+// Endpoints that start an operation return it straight away with status `pending`. To check the outcome, poll [Get an operation](#tag/Operation/operation/getOperation) with its `id` until `status` is `succeeded`, `failed` or `timeout`.
+//
+// Operations are started by:
+//
+// - [Refresh the Active Resources of an Environment](#tag/ActiveResource/operation/createRefresh) (`kind`: `refresh`)
 type Operation struct {
 	// CreatedAt When the operation was started.
 	CreatedAt time.Time `json:"created_at"`
@@ -4004,6 +4010,12 @@ type GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsParams struct {
 	Invert *bool `form:"invert,omitempty" json:"invert,omitempty"`
 }
 
+// ListOperationsParams defines parameters for ListOperations.
+type ListOperationsParams struct {
+	// Kind Only return operations of this kind, such as `deploy`, `refresh` or `delete`. An unknown kind returns an empty list. An empty or missing kind returns operations of every kind.
+	Kind *string `form:"kind,omitempty" json:"kind,omitempty"`
+}
+
 // ListActiveResourcesParams defines parameters for ListActiveResources.
 type ListActiveResourcesParams struct {
 	// ScheduledDeletion If set to `true` or `false`, filters resources scheduled or not scheduled for deletion correspondingly.
@@ -5622,7 +5634,7 @@ type ClientInterface interface {
 	GetOrgsOrgIdAppsAppIdEnvsEnvIdLogs(ctx context.Context, orgId string, appId string, envId string, params *GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOperations request
-	ListOperations(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListOperations(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, params *ListOperationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetOperation request
 	GetOperation(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, operationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6936,8 +6948,8 @@ func (c *Client) GetOrgsOrgIdAppsAppIdEnvsEnvIdLogs(ctx context.Context, orgId s
 	return c.Client.Do(req)
 }
 
-func (c *Client) ListOperations(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListOperationsRequest(c.Server, orgId, appId, envId)
+func (c *Client) ListOperations(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, params *ListOperationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListOperationsRequest(c.Server, orgId, appId, envId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11984,7 +11996,7 @@ func NewGetOrgsOrgIdAppsAppIdEnvsEnvIdLogsRequest(server string, orgId string, a
 }
 
 // NewListOperationsRequest generates requests for ListOperations
-func NewListOperationsRequest(server string, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam) (*http.Request, error) {
+func NewListOperationsRequest(server string, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, params *ListOperationsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -12021,6 +12033,28 @@ func NewListOperationsRequest(server string, orgId OrgIdPathParam, appId AppIdPa
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "kind", runtime.ParamLocationQuery, *params.Kind); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -23139,7 +23173,7 @@ type ClientWithResponsesInterface interface {
 	GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsWithResponse(ctx context.Context, orgId string, appId string, envId string, params *GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsParams, reqEditors ...RequestEditorFn) (*GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsResponse, error)
 
 	// ListOperationsWithResponse request
-	ListOperationsWithResponse(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, reqEditors ...RequestEditorFn) (*ListOperationsResponse, error)
+	ListOperationsWithResponse(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, params *ListOperationsParams, reqEditors ...RequestEditorFn) (*ListOperationsResponse, error)
 
 	// GetOperationWithResponse request
 	GetOperationWithResponse(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, operationId string, reqEditors ...RequestEditorFn) (*GetOperationResponse, error)
@@ -29583,8 +29617,8 @@ func (c *ClientWithResponses) GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsWithResponse(ctx
 }
 
 // ListOperationsWithResponse request returning *ListOperationsResponse
-func (c *ClientWithResponses) ListOperationsWithResponse(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, reqEditors ...RequestEditorFn) (*ListOperationsResponse, error) {
-	rsp, err := c.ListOperations(ctx, orgId, appId, envId, reqEditors...)
+func (c *ClientWithResponses) ListOperationsWithResponse(ctx context.Context, orgId OrgIdPathParam, appId AppIdPathParam, envId EnvIdPathParam, params *ListOperationsParams, reqEditors ...RequestEditorFn) (*ListOperationsResponse, error) {
+	rsp, err := c.ListOperations(ctx, orgId, appId, envId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
