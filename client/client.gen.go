@@ -1753,7 +1753,8 @@ type NodeBodyResponse struct {
 //
 // Operations are started by:
 //
-// - [Refresh the Active Resources of an Environment](#tag/ActiveResource/operation/createRefresh) (`kind`: `refresh`)
+// - [Start a new Deployment](#tag/Deployment/operation/createDeployment) (`kind`: `deploy`). It returns the Deployment, not the Operation: find the Operation with [List operations](#tag/Operation/operation/listOperations) and match its `deployment_id`.
+// - [Refresh the Active Resources of an Environment](#tag/ActiveResource/operation/createRefresh) (`kind`: `refresh`). It returns the Operation.
 type Operation struct {
 	// CreatedAt When the operation was started.
 	CreatedAt time.Time `json:"created_at"`
@@ -1773,7 +1774,7 @@ type Operation struct {
 	// Id The ID of the operation.
 	Id openapi_types.UUID `json:"id"`
 
-	// Kind What the operation does. Can be `deploy`, `refresh` or `delete`.
+	// Kind What the operation does. Can be `deploy` or `refresh`.
 	Kind string `json:"kind"`
 
 	// Message A human-readable summary of what the operation did.
@@ -4012,7 +4013,7 @@ type GetOrgsOrgIdAppsAppIdEnvsEnvIdLogsParams struct {
 
 // ListOperationsParams defines parameters for ListOperations.
 type ListOperationsParams struct {
-	// Kind Only return operations of this kind, such as `deploy`, `refresh` or `delete`. An unknown kind returns an empty list. An empty or missing kind returns operations of every kind.
+	// Kind Only return operations of this kind, such as `deploy` or `refresh`. An unknown kind returns an empty list. An empty or missing kind returns operations of every kind.
 	Kind *string `form:"kind,omitempty" json:"kind,omitempty"`
 }
 
