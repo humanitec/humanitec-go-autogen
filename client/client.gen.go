@@ -4035,6 +4035,7 @@ type DeleteActiveResourceParams struct {
 	// Detaching can be done for any active resource. In case that the resource is an active one (i.e. not marked to be deleted), it would stay in use until the next deployment.
 	// Detaching active resources can cause inconsistent status (e.g. detaching a k8s-cluster might make it impossible to retrieve runtime information by or un-pause an environment)
 	// If the resource has been provisioned via the Humanitec Operator, this does not delete the resource CR in the cluster. This must be done manually.
+	// Detaching also works for an active resource whose environment has been deleted: only its record is removed, and the resource itself is not deprovisioned. Without `detach`, deleting such a resource fails with `ENV-001`.
 	Detach *bool `form:"detach,omitempty" json:"detach,omitempty"`
 }
 
